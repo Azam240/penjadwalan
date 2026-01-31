@@ -1,5 +1,13 @@
 <?php
+// Mulai session untuk mengecek apakah admin sudah login
+session_start();
 require_once "../config/koneksi.php";
+
+// 1. KEAMANAN: Cek apakah session login ada. Jika tidak, tendang ke login.php
+if (!isset($_SESSION['status']) || $_SESSION['status'] != "login_admin") {
+    header("location:../login.php?pesan=belum_login");
+    exit;
+}
 
 /* ================= LOGIKA BACKEND (Tetap Sama) ================= */
 if (isset($_POST['simpan'])) {

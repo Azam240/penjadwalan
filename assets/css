@@ -1,8 +1,29 @@
 body {
-    font-family: Arial, sans-serif;
-    padding: 20px;
+    /* Menampilkan gambar murni tanpa lapisan warna */
+    background-image: url('assets/image/kampus.jpg'); 
+    
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: white;
+    margin: 0;
+    
+    /* Efek Hover pada Logo */
+.page-header .d-flex.align-items-center:hover .bg-white {
+    transform: rotate(-10deg) scale(1.1);
+    transition: all 0.3s ease;
 }
 
-ul li {
-    margin: 8px 0;
+/* Transisi halus untuk semua tombol */
+.btn-action:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+}
 }

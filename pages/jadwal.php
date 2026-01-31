@@ -1,7 +1,15 @@
 <?php
+// Mulai session untuk mengecek apakah admin sudah login
+session_start();
 require_once "../config/koneksi.php";
 
-/* ================= LOGIKA SIMPAN (INSERT) ================= */
+// 1. KEAMANAN: Cek apakah session login ada. Jika tidak, tendang ke login.php
+if (!isset($_SESSION['status']) || $_SESSION['status'] != "login_admin") {
+    header("location:../login.php?pesan=belum_login");
+    exit;
+}
+
+/* ================= LOGIKA SIMPAN (INSERT) DENGAN TRIPLE CHECK ================= */
 if (isset($_POST['simpan'])) {
     $id_matkul   = $_POST['id_matkul'];
     $id_dosen    = $_POST['id_dosen'];
@@ -11,14 +19,41 @@ if (isset($_POST['simpan'])) {
     $jam_mulai   = $_POST['jam_mulai'];
     $jam_selesai = $_POST['jam_selesai'];
 
-    // Cek Bentrok Dosen
-    $cek = mysqli_query($koneksi, "SELECT * FROM jadwal_kuliah WHERE id_dosen='$id_dosen' AND id_hari='$id_hari' AND (('$jam_mulai' BETWEEN jam_mulai AND jam_selesai) OR ('$jam_selesai' BETWEEN jam_mulai AND jam_selesai))");
+    // Query dasar untuk mengecek irisan waktu (Overlap)
+    // Logika: Jam mulai baru berada di antara jam yang sudah ada ATAU jam selesai baru berada di antara jam yang sudah ada
+    $overlap_query = "AND id_hari='$id_hari' AND (
+        ('$jam_mulai' >= jam_mulai AND '$jam_mulai' < jam_selesai) OR 
+        ('$jam_selesai' > jam_mulai AND '$jam_selesai' <= jam_selesai) OR
+        (jam_mulai >= '$jam_mulai' AND jam_mulai < '$jam_selesai')
+    )";
 
-    if (mysqli_num_rows($cek) > 0) {
-        echo "<script>alert('⚠️ JADWAL BENTROK! Dosen sudah mengajar di jam tersebut'); window.location='jadwal.php';</script>";
-    } else {
-        mysqli_query($koneksi, "INSERT INTO jadwal_kuliah VALUES (NULL,'$id_matkul','$id_dosen','$id_ruang','$id_kelas','$id_hari','$jam_mulai','$jam_selesai')");
-        echo "<script>alert('✅ Jadwal berhasil disimpan'); window.location='jadwal.php';</script>";
+    // 1. Cek Bentrok Dosen
+    $cek_dosen = mysqli_query($koneksi, "SELECT * FROM jadwal_kuliah WHERE id_dosen='$id_dosen' $overlap_query");
+    
+    // 2. Cek Bentrok Ruangan
+    $cek_ruang = mysqli_query($koneksi, "SELECT * FROM jadwal_kuliah WHERE id_ruang='$id_ruang' $overlap_query");
+    
+    // 3. Cek Bentrok Kelas (Fitur Baru)
+    $cek_kelas = mysqli_query($koneksi, "SELECT * FROM jadwal_kuliah WHERE id_kelas='$id_kelas' $overlap_query");
+
+    if (mysqli_num_rows($cek_dosen) > 0) {
+        echo "<script>alert('⚠️ GAGAL! Dosen tersebut sudah memiliki jadwal lain di jam ini.'); window.location='jadwal.php';</script>";
+    } 
+    else if (mysqli_num_rows($cek_ruang) > 0) {
+        echo "<script>alert('⚠️ GAGAL! Ruangan sudah terpakai oleh mata kuliah lain.'); window.location='jadwal.php';</script>";
+    } 
+    else if (mysqli_num_rows($cek_kelas) > 0) {
+        echo "<script>alert('⚠️ GAGAL! Kelas (Mahasiswa) sudah memiliki jadwal mata kuliah lain di jam ini.'); window.location='jadwal.php';</script>";
+    } 
+    else {
+        // Jika lolos semua pengecekan, baru simpan ke database
+        $insert = mysqli_query($koneksi, "INSERT INTO jadwal_kuliah VALUES (NULL,'$id_matkul','$id_dosen','$id_ruang','$id_kelas','$id_hari','$jam_mulai','$jam_selesai')");
+        
+        if($insert){
+            echo "<script>alert('✅ Berhasil! Jadwal kuliah telah ditambahkan.'); window.location='jadwal.php';</script>";
+        } else {
+            echo "<script>alert('❌ Error: Gagal menyimpan ke database.');</script>";
+        }
     }
 }
 
@@ -69,7 +104,7 @@ if (isset($_GET['hapus'])) {
             min-height: 100vh;
             font-family: 'Inter', sans-serif;
             color: #333;
-        }
+         }
         .card { border: none; border-radius: 15px; background: rgba(255, 255, 255, 0.98); shadow: 0 8px 32px rgba(0,0,0,0.3); }
         .card-header { background: #001970; color: white; border-radius: 15px 15px 0 0 !important; font-weight: bold; }
         .table thead { background: #f1f3f9; color: #1a237e; }

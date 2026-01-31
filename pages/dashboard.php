@@ -1,7 +1,15 @@
 <?php
+// Mulai session untuk mengecek apakah admin sudah login
+session_start();
 require_once "../config/koneksi.php";
 
-// Mengambil ringkasan data untuk ditampilkan di Dashboard
+// 1. KEAMANAN: Cek apakah session login ada. Jika tidak, tendang ke login.php
+if (!isset($_SESSION['status']) || $_SESSION['status'] != "login_admin") {
+    header("location:../login.php?pesan=belum_login");
+    exit;
+}
+
+// 2. QUERY RINGKASAN DATA: Menghitung total data di setiap tabel
 $count_dosen  = mysqli_num_rows(mysqli_query($koneksi, "SELECT * FROM dosen"));
 $count_matkul = mysqli_num_rows(mysqli_query($koneksi, "SELECT * FROM mata_kuliah"));
 $count_jadwal = mysqli_num_rows(mysqli_query($koneksi, "SELECT * FROM jadwal_kuliah"));
@@ -103,23 +111,23 @@ $count_ruang  = mysqli_num_rows(mysqli_query($koneksi, "SELECT * FROM ruang"));
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
         }
         .btn-primary {
-            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            background: linear-gradient(45deg, #1a237e, #3949ab);
             border: none;
             border-radius: 25px;
             transition: all 0.3s ease;
         }
         .btn-primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+            box-shadow: 0 5px 15px rgba(26, 35, 126, 0.4);
         }
         .btn-outline-primary {
-            border-color: #ff6b6b;
-            color: #ff6b6b;
+            border-color: #1a237e;
+            color: #1a237e;
             border-radius: 25px;
             transition: all 0.3s ease;
         }
         .btn-outline-primary:hover {
-            background-color: #ff6b6b;
+            background-color: #1a237e;
             color: white;
         }
     </style>
@@ -142,7 +150,7 @@ $count_ruang  = mysqli_num_rows(mysqli_query($koneksi, "SELECT * FROM ruang"));
         </nav>
         <nav class="nav flex-column mt-4">
             <hr class="mx-3 text-white-50">
-            <a class="nav-link text-warning" href="../index.php">
+            <a class="nav-link text-warning" href="../logout.php" onclick="return confirm('Yakin ingin keluar?')">
                 <i class="fa fa-sign-out-alt me-3"></i> Keluar ke Beranda
             </a>
         </nav>
@@ -150,7 +158,7 @@ $count_ruang  = mysqli_num_rows(mysqli_query($koneksi, "SELECT * FROM ruang"));
 
     <div class="main-content animate-fade-in">
         <header class="mb-5">
-            <h2 class="fw-bold text-white"><i class="fas fa-tachometer-alt me-2"></i>Selamat Datang, Admin</h2>
+            <h2 class="fw-bold text-white"><i class="fas fa-tachometer-alt me-2"></i>Selamat Datang, <?= $_SESSION['nama'] ?></h2>
             <p class="text-white-50">Berikut ringkasan data sistem penjadwalan hari ini.</p>
         </header>
 
@@ -216,7 +224,7 @@ $count_ruang  = mysqli_num_rows(mysqli_query($koneksi, "SELECT * FROM ruang"));
                     <p class="text-muted">Gunakan menu di sebelah kiri untuk mengelola data master. Pastikan data <strong>Dosen, Ruangan, dan Mata Kuliah</strong> sudah terisi sebelum membuat <strong>Jadwal Kuliah</strong> agar tidak terjadi kesalahan relasi data.</p>
                     <hr>
                     <div class="d-flex gap-2">
-                        <a href="jadwal.php" class="btn btn-primary px-4"><i class="fas fa-plus me-1"></i>Buat Jadwal Baru</a>
+                        <a href="jadwal.php" class="btn btn-primary px-4 shadow-sm"><i class="fas fa-plus me-1"></i>Buat Jadwal Baru</a>
                         <a href="matkul.php" class="btn btn-outline-primary px-4"><i class="fas fa-cogs me-1"></i>Kelola Matkul</a>
                     </div>
                 </div>
@@ -234,8 +242,10 @@ $count_ruang  = mysqli_num_rows(mysqli_query($koneksi, "SELECT * FROM ruang"));
     <script>
         function updateClock() {
             const now = new Date();
-            const time = now.toLocaleTimeString('id-ID');
-            document.getElementById('clock').innerText = time;
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('clock').innerText = `${hours}:${minutes}:${seconds}`;
         }
         setInterval(updateClock, 1000);
         updateClock();

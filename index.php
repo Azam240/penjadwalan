@@ -8,7 +8,13 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         body {
-            background: linear-gradient(135deg, #1a237e 0%, #3949ab 100%);
+            /* Perubahan di sini: Menggunakan background-image langsung tanpa linear-gradient */
+            background-image: url('assets/image/kampus.jpg'); 
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            
             height: 100vh;
             display: flex;
             align-items: center;
@@ -18,7 +24,8 @@
             margin: 0;
         }
         .welcome-card {
-            background: rgba(255, 255, 255, 0.1);
+            /* Backdrop blur ini akan menjaga tulisan tetap terbaca meskipun background terang */
+            background: rgba(0, 0, 0, 0.4); 
             backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.2);
             border-radius: 20px;
@@ -86,7 +93,7 @@
             </div>
             
             <div class="col-md-6">
-                <a href="pages/dashboard.php" class="btn btn-admin btn-portal w-100">
+                <a href="login.php" class="btn btn-admin btn-portal w-100">
                     <i class="fa fa-lock me-2"></i> Panel Admin
                 </a>
                 <p class="mt-2 small opacity-50">Khusus Petugas Akademik</p>
